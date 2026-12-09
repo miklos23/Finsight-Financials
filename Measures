@@ -1,0 +1,140 @@
+# Measures
+---- MODEL MEASURES BEGIN ----
+MEASURE FactFinancialTransactions[Cost of sales] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "cost of sales")
+MEASURE FactFinancialTransactions[Gross Margin] = DIVIDE([Gross Profit], [Revenue])
+MEASURE FactFinancialTransactions[Gross Profit] = [Revenue]-[Cost of sales]
+MEASURE FactFinancialTransactions[Net Margin] = DIVIDE([Net Profit],[Revenue])
+MEASURE FactFinancialTransactions[Net Profit] = [Operating Profit]+ [Other Income]-[Other Expenses]
+MEASURE FactFinancialTransactions[Operating Expenses] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType]= "Operating Expense")
+MEASURE FactFinancialTransactions[Operating Margin] = DIVIDE([Operating Profit], [Revenue])
+MEASURE FactFinancialTransactions[Operating Profit] = [Gross Profit]-[Operating Expenses]
+MEASURE FactFinancialTransactions[Other Expenses] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Other Expense")
+MEASURE FactFinancialTransactions[Other Income] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Other Income")
+MEASURE FactFinancialTransactions[Profit Before Tax] = 
+[Operating Profit] + [Other Income] - [Other Expenses]
+
+MEASURE FactFinancialTransactions[Profit Before Tax Margin %] = 
+DIVIDE(
+    [Profit Before Tax],
+    [Revenue]
+)
+
+MEASURE FactFinancialTransactions[Revenue] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Revenue")
+MEASURE FactFinancialTransactions[Revenue PY] = CALCULATE([Revenue],SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE FactFinancialTransactions[Revenue YoY] = DIVIDE([Revenue]-[Revenue PY], [Revenue PY], BLANK())
+MEASURE FactFinancialTransactions[Revenue YoY Difference] = [Revenue]- [Revenue PY]
+MEASURE FactFinancialTransactions[Total Credit Value] = 
+CALCULATE(
+    SUM(FactFinancialTransactions[AmountNGN]),
+    FactFinancialTransactions[TransactionType] = "Credit"
+)
+MEASURE FactFinancialTransactions[Total expenses] = [Cost of sales]+[Operating Expenses]
+MEASURE FactFinancialTransactions[Transaction Count] = 
+DISTINCTCOUNT(FactFinancialTransactions[TransactionID])
+
+MEASURE ChartOfAccounts_PL[P & L Amount] = SUMX(FactFinancialTransactions, FactFinancialTransactions[AmountNGN] * RELATED(ChartOfAccounts_PL[NaturalSignMultiplier]))
+MEASURE FactFinancialTransactions[Cost of sales] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "cost of sales")
+MEASURE FactFinancialTransactions[Gross Margin] = DIVIDE([Gross Profit], [Revenue])
+MEASURE FactFinancialTransactions[Gross Profit] = [Revenue]-[Cost of sales]
+MEASURE FactFinancialTransactions[Net Margin] = DIVIDE([Net Profit],[Revenue])
+MEASURE FactFinancialTransactions[Net Profit] = [Operating Profit]+ [Other Income]-[Other Expenses]
+MEASURE FactFinancialTransactions[Operating Expenses] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType]= "Operating Expense")
+MEASURE FactFinancialTransactions[Operating Margin] = DIVIDE([Operating Profit], [Revenue])
+MEASURE FactFinancialTransactions[Operating Profit] = [Gross Profit]-[Operating Expenses]
+MEASURE FactFinancialTransactions[Other Expenses] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Other Expense")
+MEASURE FactFinancialTransactions[Other Income] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Other Income")
+MEASURE FactFinancialTransactions[Profit Before Tax] = 
+[Operating Profit] + [Other Income] - [Other Expenses]
+
+MEASURE FactFinancialTransactions[Profit Before Tax Margin %] = 
+DIVIDE(
+    [Profit Before Tax],
+    [Revenue]
+)
+
+MEASURE FactFinancialTransactions[Revenue] = CALCULATE(SUM(FactFinancialTransactions[AmountNGN]), ChartOfAccounts_PL[AccountType] = "Revenue")
+MEASURE FactFinancialTransactions[Revenue PY] = CALCULATE([Revenue],SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE FactFinancialTransactions[Revenue YoY] = DIVIDE([Revenue]-[Revenue PY], [Revenue PY], BLANK())
+MEASURE FactFinancialTransactions[Revenue YoY Difference] = [Revenue]- [Revenue PY]
+MEASURE FactFinancialTransactions[Total Credit Value] = 
+CALCULATE(
+    SUM(FactFinancialTransactions[AmountNGN]),
+    FactFinancialTransactions[TransactionType] = "Credit"
+)
+MEASURE FactFinancialTransactions[Total expenses] = [Cost of sales]+[Operating Expenses]
+MEASURE FactFinancialTransactions[Transaction Count] = 
+DISTINCTCOUNT(FactFinancialTransactions[TransactionID])
+
+MEASURE visualization[Cost YoY Color] = 
+VAR v = [Revenue YoY]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v <= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Gross Margin Change] = 
+IF(ISBLANK([Gross Margin PY]), BLANK(), [Gross Margin] - [Gross Margin PY])
+MEASURE visualization[Gross Margin Color] = 
+VAR v = [Gross Margin Change]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Gross Margin PY] = 
+CALCULATE([Gross Margin], SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE visualization[Net Margin Change] = 
+IF(ISBLANK([Net Margin PY]), BLANK(), [Net Margin] - [Net Margin PY])
+MEASURE visualization[Net Margin Color] = 
+VAR v = [Net Margin Change]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Net Margin PY] = 
+CALCULATE([Net Margin], SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE visualization[Net Profit Change] = 
+IF(ISBLANK([Net Profit PY]), BLANK(), [Net Profit] - [Net Profit PY])
+MEASURE visualization[Net Profit Change Color] = 
+VAR v = [Net Profit Change]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Net Profit PY] = 
+CALCULATE([Net Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE visualization[Net Profit YoY %] = 
+VAR PY = CALCULATE([Net Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+RETURN DIVIDE([Net Profit] - PY, ABS(PY))
+MEASURE visualization[Net Profit YoY Color] = 
+VAR v = [Net Profit YoY %]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Operating Margin Change] = 
+IF(ISBLANK([Operating Margin PY]), BLANK(), [Operating Margin] - [Operating Margin PY])
+MEASURE visualization[Operating Margin Color] = 
+VAR v = [Operating Margin Change]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Operating Margin PY] = 
+CALCULATE([Operating Margin], SAMEPERIODLASTYEAR('Date'[Date]))
+MEASURE visualization[Operating profit YoY %] = 
+VAR PY = CALCULATE([Net Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+RETURN DIVIDE([Net Profit] - PY, ABS(PY))
+MEASURE visualization[P&L Font Color] = 
+ IF(
+    ISINSCOPE(ChartOfAccounts_PL[PLLine]),
+ "#222222",
+    IF([P & L Amount] < 0, "#D64545", "# 2E9E58"))
+MEASURE visualization[Revenue Growth Color] = IF([Revenue YoY Growth %]>=0, "#138A56", "#D64545")
+MEASURE visualization[Revenue MoM %] = 
+DIVIDE([Revenue]- [Revenue Prior Month], [Revenue Prior Month])
+MEASURE visualization[Revenue Prior Month] = CALCULATE([Revenue], DATEADD('Date'[Date], -1, MONTH))
+MEASURE visualization[Revenue YoY %] = 
+VAR PY= CALCULATE([Revenue PY],SAMEPERIODLASTYEAR('Date'[Date])) 
+RETURN DIVIDE([Revenue PY] - PY, ABS(PY))
+MEASURE visualization[Revenue YoY Color] = 
+VAR v = [Revenue YoY]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v >= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Revenue YoY Growth %] = DIVIDE([Revenue]- [Revenue PY], [Revenue PY], BLANK())
+MEASURE visualization[Total Expenses Change] = 
+IF(ISBLANK([Total Expenses PY]), BLANK(), [Total Expenses] - [Total Expenses PY])
+MEASURE visualization[Total Expenses Change Color] = 
+VAR v = [Total Expenses Change]
+RETURN
+    IF(ISBLANK(v), "#9AA0A6", IF(v <= 0, "#2E9E5B", "#D64545"))
+MEASURE visualization[Total Expenses PY] = 
+CALCULATE([Total Expenses], SAMEPERIODLASTYEAR('Date'[Date]))
+---- MODEL MEASURES END ----
+
